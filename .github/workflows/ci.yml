@@ -1,0 +1,20 @@
+name: CI
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  test-and-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: make test
+      - name: Benchmark and write results into README
+        run: make report
+      - name: Save results back into the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RESULTS.md
+          git diff --cached --quiet || git commit -m "Add benchmark results"
+          git push
